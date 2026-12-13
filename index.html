@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solana Momentum Desk — Trading &amp; Financial Markets</title>
+<meta name="description" content="Live Solana token screener: momentum signals, breakout watchlist, volume surges and risk filters. Powered by CoinGecko. Not financial advice.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◎</span>
+    <div>
+      <h1>Solana Momentum Desk</h1>
+      <p class="tagline">Momentum screener for Solana tokens · Trading &amp; Financial Markets track</p>
+    </div>
+  </div>
+  <div class="status-box">
+    <span id="dataBadge" class="badge badge-loading">Connecting…</span>
+    <span id="lastUpdated" class="muted">—</span>
+    <button id="refreshBtn" type="button">↻ Refresh</button>
+  </div>
+</header>
+
+<div id="sampleBanner" class="banner banner-sample hidden">
+  <strong>⚠ SAMPLE DATA — not live prices.</strong>
+  The CoinGecko public API rate-limited this request (or is unreachable), so the table below shows
+  clearly labelled sample figures for demo purposes. Do not trade on them. Wait a minute and hit Refresh for live data.
+</div>
+<div id="errorBanner" class="banner banner-error hidden"></div>
+
+<main>
+  <section class="panel controls" aria-label="Filters">
+    <div class="control">
+      <label for="searchInput">Search token / symbol</label>
+      <input id="searchInput" type="text" placeholder="e.g. SOL, JUP, BONK…" autocomplete="off">
+    </div>
+    <div class="control">
+      <label for="minVolume">Min 24h volume (USD)</label>
+      <select id="minVolume">
+        <option value="0">Any</option>
+        <option value="100000">$100k</option>
+        <option value="1000000" selected>$1M</option>
+        <option value="10000000">$10M</option>
+        <option value="100000000">$100M</option>
+      </select>
+    </div>
+    <div class="control">
+      <label for="minMcap">Min market cap (USD)</label>
+      <select id="minMcap">
+        <option value="0">Any</option>
+        <option value="1000000">$1M</option>
+        <option value="10000000" selected>$10M</option>
+        <option value="100000000">$100M</option>
+        <option value="1000000000">$1B</option>
+      </select>
+    </div>
+    <div class="control">
+      <label for="sortBy">Sort by</label>
+      <select id="sortBy">
+        <option value="volume">24h volume ↓</option>
+        <option value="change24h">24h change ↓</option>
+        <option value="change7d">7d change ↓</option>
+        <option value="surge">Volume surge ↓</option>
+        <option value="mcap">Market cap ↓</option>
+      </select>
+    </div>
+    <label class="check"><input id="hideStables" type="checkbox" checked> Hide stablecoins</label>
+    <label class="check"><input id="gainersOnly" type="checkbox"> Gainers only (24h &gt; 0%)</label>
+  </section>
+
+  <section class="signals" aria-label="Momentum signals">
+    <div class="panel signal-card">
+      <h2>🔥 Top gainers <span class="muted small">24h</span></h2>
+      <ol id="topGainers" class="signal-list"><li class="muted">Loading…</li></ol>
+    </div>
+    <div class="panel signal-card">
+      <h2>🚀 Breakout watchlist <span class="muted small">7d uptrend + near 7d high</span></h2>
+      <ol id="breakouts" class="signal-list"><li class="muted">Loading…</li></ol>
+    </div>
+    <div class="panel signal-card">
+      <h2>🆕 Fresh movers <span class="muted small">small cap, heavy volume</span></h2>
+      <ol id="freshMovers" class="signal-list"><li class="muted">Loading…</li></ol>
+      <p id="poolsNote" class="muted tiny"></p>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Token lookup">
+    <h2>🔍 Token lookup by Solana mint address</h2>
+    <form id="lookupForm" class="lookup-row">
+      <input id="mintInput" type="text" placeholder="Paste a Solana mint address, e.g. So11111111111111111111111111111111111111112" autocomplete="off" spellcheck="false">
+      <button type="submit">Look up</button>
+    </form>
+    <p class="muted tiny">Resolved via CoinGecko <code>/coins/solana/contract/{mint}</code>. No wallet needed — this is read-only market data.</p>
+    <div id="lookupResult"></div>
+  </section>
+
+  <section class="panel" aria-label="Screener">
+    <div class="section-head">
+      <h2>📋 Screener <span id="rowCount" class="muted small"></span></h2>
+      <p class="muted tiny">Volume surge = 24h volume ÷ median 24h volume of the screened set. Values &gt; 1× mean the token is trading heavier than a typical screened Solana token.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Token</th><th>Price</th><th>24h</th><th>7d</th>
+            <th>24h volume</th><th>Volume surge</th><th>Market cap</th><th>7d trend</th>
+          </tr>
+        </thead>
+        <tbody id="screenerBody"><tr><td colspan="9" class="muted">Loading live data from CoinGecko…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel how" aria-label="How it works">
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Data:</strong> CoinGecko public API — <code>/coins/markets</code> (Solana ecosystem, sparkline + 24h/7d change) and <code>/coins/solana/contract/{mint}</code> for mint lookup. An optional CoinGecko API key (Analyst/Pro) unlocks the onchain <code>new_pools</code> endpoint for real new-pool liquidity; without a key that panel falls back to labelled fresh movers from market data.</li>
+      <li><strong>Solana role:</strong> every token shown is in the Solana ecosystem; mint lookup resolves any Solana token contract address to its market data.</li>
+      <li><strong>Signals are rules, not predictions:</strong> gainers sort by 24h change; breakouts need a positive 7d trend and a price within 5% of the 7d sparkline high; fresh movers are low market cap with a high volume-to-market-cap ratio.</li>
+      <li><strong>No wallet required.</strong> This desk is read-only market data — it never asks to connect a wallet or sign anything.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Not financial advice.</strong> Solana Momentum Desk shows public market data and simple momentum rules for research only. Crypto is volatile — do your own research before any trade.</p>
+  <p class="muted tiny">Data: CoinGecko public API (api.coingecko.com) · Built 13–15 Dec 2026 for the Long Tail hackathon, Trading &amp; Financial Markets track · Team X: @VoVan75698</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="sample-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
