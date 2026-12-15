@@ -110,7 +110,7 @@
     var cmp = {
       volume: function (a, b) { return (b.total_volume || 0) - (a.total_volume || 0); },
       change24h: function (a, b) { return (b.price_change_percentage_24h || 0) - (a.price_change_percentage_24h || 0); },
-      change7d: function (a, b) { return (b.price_change_percentage_7d || 0) - (a.price_change_percentage_7d || 0); },
+      change7d: function (a, b) { return (b.price_change_percentage_7d_in_currency || 0) - (a.price_change_percentage_7d_in_currency || 0); },
       surge: function (a, b) { return surgeOf(b) - surgeOf(a); },
       mcap: function (a, b) { return (b.market_cap || 0) - (a.market_cap || 0); }
     }[key] || function () { return 0; };
@@ -131,15 +131,15 @@
     var breakouts = tokens.filter(function (t) {
       var p = t.sparkline_in_7d && t.sparkline_in_7d.price;
       if (!p || p.length < 2) return false;
-      if (!(t.price_change_percentage_7d > 5)) return false;
+      if (!(t.price_change_percentage_7d_in_currency > 5)) return false;
       var high = Math.max.apply(null, p);
       var last = p[p.length - 1];
       return last >= high * 0.95;
-    }).sort(function (a, b) { return (b.price_change_percentage_7d || 0) - (a.price_change_percentage_7d || 0); })
+    }).sort(function (a, b) { return (b.price_change_percentage_7d_in_currency || 0) - (a.price_change_percentage_7d_in_currency || 0); })
       .slice(0, 5);
     $("breakouts").innerHTML = breakouts.length ? breakouts.map(function (t) {
       return "<li><span><strong>" + esc(t.name) + "</strong> <span class='muted'>$" + esc((t.symbol || "").toUpperCase()) + "</span></span>" +
-        "<span>7d <span class='" + pctClass(t.price_change_percentage_7d) + "'>" + fmtPct(t.price_change_percentage_7d) + "</span></span></li>";
+        "<span>7d <span class='" + pctClass(t.price_change_percentage_7d_in_currency) + "'>" + fmtPct(t.price_change_percentage_7d_in_currency) + "</span></span></li>";
     }).join("") : "<li class='muted'>No token is within 5% of its 7d high with a +5% 7d trend right now.</li>";
 
     // Fresh movers: market cap < $200M with high volume/market-cap ratio
@@ -174,7 +174,7 @@
         "<strong>" + esc(t.name) + "</strong> <span class='muted'>$" + esc((t.symbol || "").toUpperCase()) + "</span></span></td>" +
         "<td>" + fmtUsd(t.current_price) + "</td>" +
         "<td class='" + pctClass(t.price_change_percentage_24h) + "'>" + fmtPct(t.price_change_percentage_24h) + "</td>" +
-        "<td class='" + pctClass(t.price_change_percentage_7d) + "'>" + fmtPct(t.price_change_percentage_7d) + "</td>" +
+        "<td class='" + pctClass(t.price_change_percentage_7d_in_currency) + "'>" + fmtPct(t.price_change_percentage_7d_in_currency) + "</td>" +
         "<td>" + fmtUsd(t.total_volume) + "</td>" +
         "<td>" + (surge >= 1 ? "<strong>" + surge.toFixed(1) + "×</strong>" : surge.toFixed(2) + "×") + "</td>" +
         "<td>" + fmtUsd(t.market_cap) + "</td>" +
